@@ -310,6 +310,20 @@ EOF
 └── third_party/README.md       # 上游 PCX 版本与拉取说明
 ```
 
+## 打包发布
+
+```bash
+./scripts/package.sh v0.1.0
+# 生成：
+#   release/ngwnflag-v0.1.0-linux-amd64.tar.gz
+#   release/ngwnflag-v0.1.0-linux-amd64.zip
+#   release/SHA256SUMS
+```
+
+压缩包包含源码、文档、`dist/ngwnflag`（目标侧静态 payload）、
+`dist/ngwnflag-gui`（攻击端控制台）和 `MANIFEST.txt`；上游 PCX 源码不打包，
+由 `scripts/prepare-pcx.sh` 在构建时按固定 commit 拉取。
+
 ## 免责声明
 
 本项目为 CTF 竞赛与授权安全研究用途提供自动化辅助。使用即表示你确认目标属于你

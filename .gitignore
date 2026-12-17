@@ -1,5 +1,6 @@
 # Upstream pcx is fetched into third_party/pcx/ by scripts/prepare-pcx.sh
 /third_party/pcx/
+/release/
 /build/
 /dist/
 *.o
