@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>你管我怎么拿的flag · 控制台</title>
+  <link rel="stylesheet" href="/static/xterm/xterm.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">flag</div>
+      <div>
+        <h1>你管我怎么拿的flag</h1>
+        <p>ngwnflag 攻击端控制台 · authorized CTF lab only</p>
+      </div>
+    </div>
+    <div class="status">
+      <span class="pill" id="pillPayload">payload: --</span>
+      <span class="pill" id="pillListeners">监听: 0</span>
+      <span class="pill" id="pillSessions">会话: 0</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <div class="col-left">
+      <section class="card">
+        <h2>攻击配置</h2>
+        <label for="lhost">回连地址 LHOST（靶机能访问到的攻击机 IP）</label>
+        <input id="lhost" placeholder="10.0.0.5" autocomplete="off">
+        <label for="lport">默认回连端口 LPORT</label>
+        <input id="lport" type="number" min="1" max="65535" value="4444">
+        <div class="btnrow">
+          <button id="saveCfg" class="primary">保存配置</button>
+          <span class="hint" id="guiAddr"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Payload 投递</h2>
+        <div class="meta" id="payloadMeta">检查中...</div>
+        <div class="cmdrow">
+          <code id="urlPreview">--</code>
+          <button data-copy="urlPreview">复制</button>
+        </div>
+        <label>在题目容器执行（三选一）</label>
+        <pre class="code" id="uploadCurl"></pre>
+        <pre class="code" id="uploadWget"></pre>
+        <pre class="code" id="uploadBusybox"></pre>
+        <div class="btnrow">
+          <button data-copy="uploadCurl">复制 curl</button>
+          <button data-copy="uploadWget">复制 wget</button>
+          <button data-copy="uploadBusybox">复制 busybox</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>监听器</h2>
+        <div class="inline">
+          <input id="listenHost" value="0.0.0.0" title="监听地址">
+          <input id="listenPort" type="number" min="1" max="65535" value="4444" title="端口">
+          <button id="startListen" class="primary">启动监听</button>
+        </div>
+        <div id="listenerList" class="chips"></div>
+      </section>
+
+      <section class="card">
+        <h2>命令生成器</h2>
+        <label for="cmdTemplate">选择操作</label>
+        <select id="cmdTemplate">
+          <option value="recon">recon — 环境侦察</option>
+          <option value="auto">auto — 自动获取宿主机 shell</option>
+          <option value="docker-sock">docker-sock — Docker API 逃逸</option>
+          <option value="cgroup">cgroup — release_agent 逃逸</option>
+          <option value="host-mount">host-mount — 宿主挂载逃逸</option>
+          <option value="lpe">lpe — PCX 提权</option>
+          <option value="lateral">lateral — 共享镜像层横向</option>
+          <option value="k8s">k8s — 特权 DaemonSet 注入</option>
+          <option value="probe">probe — PCX 只读探测</option>
+          <option value="upload">单行下载并执行 recon</option>
+          <option value="custom">自定义参数</option>
+        </select>
+        <label for="customExtra">附加参数 / 自定义参数</label>
+        <input id="customExtra" placeholder="例如：--dry-run">
+        <pre class="code" id="cmdOut"></pre>
+        <div class="btnrow">
+          <button data-copy="cmdOut" class="primary">复制命令</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="card sessions-card">
+        <h2>回连会话 <span class="hint" id="sessionHint"></span></h2>
+        <div id="sessionList" class="sessions">
+          <div class="empty">暂无回连会话。启动监听后，在题目容器执行 auto / docker-sock / cgroup 等命令。</div>
+        </div>
+      </section>
+
+      <section class="card terminal-card">
+        <div class="term-head">
+          <div>
+            <span id="termTitle">未选择会话</span>
+            <span class="hint" id="termStatus"></span>
+          </div>
+          <div class="btnrow">
+            <button data-cmd="id">id</button>
+            <button data-cmd="hostname">hostname</button>
+            <button data-cmd="ls -la / /tmp 2>/dev/null">ls /</button>
+            <button id="closeSession" class="danger" disabled>关闭并移除</button>
+          </div>
+        </div>
+        <div id="terminalWrap">
+          <div id="terminal"></div>
+          <div id="termOverlay">选择上方一个回连会话打开 Web 终端</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+
+  <script src="/static/xterm/xterm.js"></script>
+  <script src="/static/xterm/addon-fit.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

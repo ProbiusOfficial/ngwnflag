@@ -1,5 +1,5 @@
-# Upstream pcx is fetched into vendor/ by scripts/prepare-pcx.sh
-/vendor/
+# Upstream pcx is fetched into third_party/pcx/ by scripts/prepare-pcx.sh
+/third_party/pcx/
 /build/
 /dist/
 *.o

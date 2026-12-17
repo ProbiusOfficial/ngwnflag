@@ -11,7 +11,9 @@
 - 同镜像层其他容器 / 特权容器 shell（PCX `inject` / `k8s`）
 
 构建产物是**单个静态 ELF（约 1.7 MB）**，内嵌了改造后的 PCX 二进制，适合通过
-WebShell / RCE 直接上传。
+WebShell / RCE 直接上传。配套还有一个运行在攻击机上的 **Go + Gin 图形化控制台**
+（`dist/ngwnflag-gui`）：托管 payload、一键启停监听、展示回连会话，并在浏览器里
+提供基于 WebSocket + xterm.js 的交互终端。
 
 > 仅用于你拥有明确授权的 CTF 靶场、自建实验环境与漏洞研究。不要在未授权系统上使用。
 
@@ -32,12 +34,47 @@ WebShell / RCE 直接上传。
 
 ```bash
 git clone <this-repo> ngwnflag && cd ngwnflag
-make                 # 拉取并 patch 上游 pcx，构建 dist/ngwnflag
-make test            # 冒烟测试（recon / revshell / Docker API mock / 页缓存写）
+make                 # 构建 dist/ngwnflag 和 dist/ngwnflag-gui
+make gui             # 只构建两个产物（等价于 make）
+make test            # 冒烟测试（C 工具 + Docker API mock + Go 控制台测试）
 ```
 
 依赖：`gcc`（支持 `-static`）、`make`、`binutils`（`ld`/`as`/`objcopy`）、
-`python3`、`git`、`patch`。首次构建需要访问 GitHub 拉取上游 PCX。
+`python3`、`git`、`patch`；图形化控制台需要 `go`（1.24+）。首次构建需要访问
+GitHub/proxy 拉取上游 PCX 与 Go 模块。若 Go checksum 数据库不可达，可设置：
+
+```bash
+GOPROXY=https://goproxy.cn,direct GOSUMDB=off make gui
+```
+
+## 图形化控制台（Go + Gin）
+
+启动在攻击机上：
+
+```bash
+./dist/ngwnflag-gui --addr 127.0.0.1:8080 --lhost <攻击机IP> --lport 4444
+# 浏览器打开 http://127.0.0.1:8080
+```
+
+- 默认只监听 `127.0.0.1`，远程使用请通过 SSH 端口转发；如确需直接暴露可加
+  `--addr 0.0.0.0:8080`（控制台无内置认证，暴露后任何能访问面板的人都可操作会话）。
+- 界面功能：
+  - **攻击配置**：设置/保存 LHOST、LPORT，自动生成下载地址与命令。
+  - **Payload 投递**：实时检查 `dist/ngwnflag` 是否就绪，一键复制 curl / wget /
+    busybox 下载命令（`/ngwnflag` 由控制台直接托管）。
+  - **监听器**：一键启动/停止 TCP 监听（可监听多个端口），会话列表实时刷新。
+  - **命令生成器**：选择 `recon` / `auto` / `docker-sock` / `cgroup` /
+    `host-mount` / `lpe` / `lateral` / `k8s`，自动填入 LHOST/LPORT 并复制。
+  - **回连会话 + Web 终端**：选择会话打开 xterm.js 终端（raw WebSocket 桥接，
+    支持历史输出回放、多标签切换、快捷命令、关闭会话）。
+- 控制台 API（便于脚本化）：
+  - `GET /api/state`：配置、payload 状态、监听器、会话列表
+  - `POST /api/config`、`POST /api/listeners`、`DELETE /api/listeners/:port`
+  - `POST /api/sessions/:id/exec`、`DELETE /api/sessions/:id`
+  - `GET /ws/sessions/:id`：WebSocket 终端流
+- 静态资源（xterm.js/xterm-addon-fit）已内嵌编译进二进制，登录目标/内网环境无需外网 CDN。
+- 回连 shell 由静态 `revshell` 自动分配 PTY（`/dev/ptmx`），支持输入回显、行编辑、
+  Ctrl-C 与方向键；PTY 不可用时自动回退为直接 exec `/bin/sh`。
 
 ### 2. 上传到题目容器
 
@@ -254,10 +291,17 @@ EOF
 ```text
 .
 ├── Makefile
-├── src/ngwnflag.c              # 主程序（recon / 逃逸模块 / revshell / auto）
+├── src/ngwnflag.c              # C 主程序（recon / 逃逸模块 / PTY revshell / auto）
+├── cmd/ngwnflag-gui/main.go    # Go 图形化控制台入口
+├── internal/console/           # Gin API / 监听器 / 会话 / WebSocket / 内嵌前端
+│   ├── server.go
+│   ├── listener.go
+│   ├── session.go
+│   ├── server_test.go
+│   └── web/                    # index.html / app.js / style.css / xterm.js
 ├── scripts/
 │   ├── prepare-pcx.sh          # 拉取并 patch 上游 PCX
-│   └── listen.py               # raw TTY 反向 shell 监听器
+│   └── listen.py               # 命令行 raw TTY 反向 shell 监听器
 ├── patches/
 │   └── 0001-add-write-subcommand.patch
 ├── tests/                      # 冒烟测试（revshell / Docker mock / 页缓存写）

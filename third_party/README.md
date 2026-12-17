@@ -1,6 +1,6 @@
 # third_party / vendor
 
-`vendor/pcx/` is **not committed** to this repository. It is fetched on demand
+`third_party/pcx/` is **not committed** to this repository. It is fetched on demand
 by `scripts/prepare-pcx.sh` from:
 
 - Repository: <https://github.com/B1a0k/pcx>
