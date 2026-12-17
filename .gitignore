@@ -1,0 +1,9 @@
+# Upstream pcx is fetched into vendor/ by scripts/prepare-pcx.sh
+/vendor/
+/build/
+/dist/
+*.o
+*.bin
+__pycache__/
+*.pyc
+*.log
